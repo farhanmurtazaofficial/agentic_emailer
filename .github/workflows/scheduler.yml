@@ -1,0 +1,20 @@
+name: Dispatch Scheduled Outreach Emails
+
+on:
+  schedule:
+    # Runs every 30 minutes (UTC) — free on public/private GitHub repos
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Vercel Cron Endpoint
+        run: |
+          if [ -z "${{ secrets.APP_URL }}" ] || [ -z "${{ secrets.CRON_SECRET }}" ]; then
+            echo "Set APP_URL and CRON_SECRET in GitHub Repo Secrets first."
+            exit 0
+          fi
+          curl -fsS -X GET "${{ secrets.APP_URL }}/api/cron/run" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
